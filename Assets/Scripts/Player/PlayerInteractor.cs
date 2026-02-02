@@ -28,6 +28,7 @@ namespace Steambound.Player
         private bool _interactPressed;
         private bool _interactWasPressed;
         private float _interactionTimer;
+        private bool _requireFreshPress;
 
         private void OnEnable()
         {
@@ -52,6 +53,10 @@ namespace Steambound.Player
         {
             _interactWasPressed = _interactPressed;
             _interactPressed = interactAction != null && interactAction.action.IsPressed();
+
+            // Reset fresh press requirement when button is released
+            if (!_interactPressed)
+                _requireFreshPress = false;
 
             if (_interactWasPressed && !_interactPressed && IsInteracting)
             {
@@ -97,6 +102,10 @@ namespace Steambound.Player
         private void HandleInteraction()
         {
             if (!_interactPressed || CurrentInteractable == null)
+                return;
+
+            // Require fresh button press to start a new interaction (debounce)
+            if (_requireFreshPress)
                 return;
 
             if (!IsInteracting)
@@ -158,6 +167,9 @@ namespace Steambound.Player
             IsInteracting = false;
             CurrentProgress = 0f;
             _interactionTimer = 0f;
+            
+            // Require button release before next interaction (debounce instant actions)
+            _requireFreshPress = true;
             
             // Clear current interactable to force re-detection next frame
             CurrentInteractable = null;
