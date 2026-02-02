@@ -11,6 +11,7 @@ namespace Steambound.UI
         [SerializeField] private TextMeshProUGUI timerText;
         [SerializeField] private Slider progressBar;
         [SerializeField] private TextMeshProUGUI stateText;
+        [SerializeField] private TextMeshProUGUI distanceText;
         [SerializeField] private GameObject hudPanel;
 
         private void Start()
@@ -20,6 +21,7 @@ namespace Steambound.UI
                 LevelManager.Instance.OnStateChanged += HandleStateChanged;
                 LevelManager.Instance.OnTimerUpdated += HandleTimerUpdated;
                 LevelManager.Instance.OnProgressUpdated += HandleProgressUpdated;
+                LevelManager.Instance.OnDistanceUpdated += HandleDistanceUpdated;
 
                 HandleStateChanged(LevelManager.Instance.CurrentState);
             }
@@ -32,6 +34,7 @@ namespace Steambound.UI
                 LevelManager.Instance.OnStateChanged -= HandleStateChanged;
                 LevelManager.Instance.OnTimerUpdated -= HandleTimerUpdated;
                 LevelManager.Instance.OnProgressUpdated -= HandleProgressUpdated;
+                LevelManager.Instance.OnDistanceUpdated -= HandleDistanceUpdated;
             }
         }
 
@@ -43,6 +46,7 @@ namespace Steambound.UI
                     stateText.text = "Pull Throttle to Start";
                     timerText.text = "0:00";
                     progressBar.value = 0;
+                    UpdateDistanceDisplay(0f);
                     break;
                 case LevelState.Countdown:
                     stateText.text = "Get Ready!";
@@ -61,6 +65,20 @@ namespace Steambound.UI
             int minutes = Mathf.FloorToInt(time / 60f);
             int seconds = Mathf.FloorToInt(time % 60f);
             timerText.text = $"{minutes}:{seconds:D2}";
+        }
+
+        private void HandleDistanceUpdated(float distance)
+        {
+            UpdateDistanceDisplay(distance);
+        }
+
+        private void UpdateDistanceDisplay(float distance)
+        {
+            if (distanceText != null && LevelManager.Instance != null)
+            {
+                float total = LevelManager.Instance.TrackLength;
+                distanceText.text = $"{distance:F0}m / {total:F0}m";
+            }
         }
 
         private void HandleProgressUpdated(float progress)

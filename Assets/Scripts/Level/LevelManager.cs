@@ -19,16 +19,20 @@ namespace Steambound.Level
         [Header("Level Settings")]
         [SerializeField] private LegData currentLeg;
         [SerializeField] private float countdownDuration = 3f;
+        [SerializeField] private float trackLength = 100f;
 
         public event Action<LevelState> OnStateChanged;
-        public event Action<int> OnCountdownTick; // 3, 2, 1, 0 (0 = GO!)
+        public event Action<int> OnCountdownTick;
         public event Action<float> OnTimerUpdated;
+        public event Action<float> OnDistanceUpdated;
         public event Action<float> OnProgressUpdated;
 
         public LevelState CurrentState { get; private set; } = LevelState.WaitingToStart;
         public float ElapsedTime { get; private set; }
-        public float Progress { get; private set; }
+        public float DistanceTraveled { get; private set; }
+        public float Progress => trackLength > 0 ? Mathf.Clamp01(DistanceTraveled / trackLength) : 0f;
         public LegData CurrentLeg => currentLeg;
+        public float TrackLength => trackLength;
 
         private void Awake()
         {
@@ -66,7 +70,7 @@ namespace Steambound.Level
                 yield return new WaitForSeconds(1f);
             }
 
-            OnCountdownTick?.Invoke(0); // GO!
+            OnCountdownTick?.Invoke(0);
             yield return new WaitForSeconds(0.5f);
 
             StartLevel();
@@ -75,20 +79,31 @@ namespace Steambound.Level
         private void StartLevel()
         {
             ElapsedTime = 0f;
-            Progress = 0f;
+            DistanceTraveled = 0f;
             SetState(LevelState.Running);
+            OnDistanceUpdated?.Invoke(DistanceTraveled);
+            OnProgressUpdated?.Invoke(Progress);
         }
 
         private void UpdateTimer()
         {
             ElapsedTime += Time.deltaTime;
             OnTimerUpdated?.Invoke(ElapsedTime);
+        }
 
-            // Calculate progress based on target time
-            if (currentLeg != null && currentLeg.TargetTime > 0)
+        // Called by TrainController or throttle system to add distance
+        public void AddDistance(float distance)
+        {
+            if (CurrentState != LevelState.Running)
+                return;
+
+            DistanceTraveled += distance;
+            OnDistanceUpdated?.Invoke(DistanceTraveled);
+            OnProgressUpdated?.Invoke(Progress);
+
+            if (DistanceTraveled >= trackLength)
             {
-                Progress = Mathf.Clamp01(ElapsedTime / currentLeg.TargetTime);
-                OnProgressUpdated?.Invoke(Progress);
+                CompleteLevel();
             }
         }
 
@@ -98,7 +113,7 @@ namespace Steambound.Level
                 return;
 
             SetState(LevelState.Complete);
-            Debug.Log($"[LevelManager] Level complete! Time: {ElapsedTime:F1}s");
+            Debug.Log($"[LevelManager] Level complete! Time: {ElapsedTime:F1}s, Distance: {DistanceTraveled:F0}m");
         }
 
         private void SetState(LevelState newState)
@@ -115,7 +130,7 @@ namespace Steambound.Level
         {
             StopAllCoroutines();
             ElapsedTime = 0f;
-            Progress = 0f;
+            DistanceTraveled = 0f;
             SetState(LevelState.WaitingToStart);
         }
     }
