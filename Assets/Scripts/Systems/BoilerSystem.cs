@@ -17,8 +17,9 @@ namespace Steambound.Systems
         [SerializeField] private float minTemperatureForPressure = 20f;
 
         [Header("Water")]
+        [SerializeField] private float initialWaterTank = 100f;
         [SerializeField] private float initialWaterLevel = 50f;
-        [SerializeField] private float waterFillRate = 10f;
+        [SerializeField] private float waterPerPump = 15f;
         [SerializeField] private float waterConsumptionRate = 5f;
 
         [Header("Pressure")]
@@ -29,9 +30,9 @@ namespace Steambound.Systems
         // Current values (internal)
         public int HopperCoal { get; private set; }
         public float Temperature { get; private set; }
+        public float WaterTank { get; private set; }
         public float WaterLevel { get; private set; }
         public float Pressure { get; private set; }
-        public bool IsWaterValveOpen { get; private set; }
         
         // Player-facing states
         public bool IsOverpressure => Pressure > overpressureThreshold;
@@ -39,10 +40,12 @@ namespace Steambound.Systems
         public bool IsOptimalPressure => Pressure >= 40f && Pressure <= 70f;
         public bool IsHeatWasted => Temperature >= minTemperatureForPressure && WaterLevel < minWaterForGeneration;
         public bool IsWaterCold => WaterLevel >= minWaterForGeneration && Temperature < minTemperatureForPressure;
+        public bool CanPumpWater => WaterTank > 0 && WaterLevel < 100f;
 
         // Events
         public event Action<int> OnHopperCoalChanged;
         public event Action<float> OnTemperatureChanged;
+        public event Action<float> OnWaterTankChanged;
         public event Action<float> OnWaterLevelChanged;
         public event Action<float> OnPressureChanged;
         public event Action OnOverpressureStart;
@@ -65,6 +68,7 @@ namespace Steambound.Systems
         {
             HopperCoal = hopperCoalAmount;
             Temperature = initialTemperature;
+            WaterTank = initialWaterTank;
             WaterLevel = initialWaterLevel;
             Pressure = 0f;
 
@@ -79,7 +83,6 @@ namespace Steambound.Systems
                 return;
 
             UpdateTemperature();
-            UpdateWater();
             UpdatePressure();
             CheckOverpressure();
         }
@@ -90,15 +93,6 @@ namespace Steambound.Systems
             {
                 Temperature = Mathf.Max(0, Temperature - temperatureDecayRate * Time.deltaTime);
                 OnTemperatureChanged?.Invoke(Temperature);
-            }
-        }
-
-        private void UpdateWater()
-        {
-            if (IsWaterValveOpen && WaterLevel < 100f)
-            {
-                WaterLevel = Mathf.Min(100f, WaterLevel + waterFillRate * Time.deltaTime);
-                OnWaterLevelChanged?.Invoke(WaterLevel);
             }
         }
 
@@ -166,10 +160,19 @@ namespace Steambound.Systems
             Debug.Log($"[BoilerSystem] Coal added! Temperature +{temperaturePerCoal}% → {Temperature}%");
         }
 
-        // Called by WaterValveStation
-        public void SetWaterValve(bool open)
+        // Called by WaterPumpStation
+        public void PumpWater()
         {
-            IsWaterValveOpen = open;
+            if (!CanPumpWater)
+                return;
+
+            float amountToAdd = Mathf.Min(waterPerPump, WaterTank, 100f - WaterLevel);
+            WaterTank -= amountToAdd;
+            WaterLevel += amountToAdd;
+
+            OnWaterTankChanged?.Invoke(WaterTank);
+            OnWaterLevelChanged?.Invoke(WaterLevel);
+            Debug.Log($"[BoilerSystem] Pumped {amountToAdd:F0}% water. Tank: {WaterTank:F0}%, Boiler: {WaterLevel:F0}%");
         }
 
         // Called by PressureReliefStation
@@ -189,6 +192,7 @@ namespace Steambound.Systems
         {
             OnHopperCoalChanged?.Invoke(HopperCoal);
             OnTemperatureChanged?.Invoke(Temperature);
+            OnWaterTankChanged?.Invoke(WaterTank);
             OnWaterLevelChanged?.Invoke(WaterLevel);
             OnPressureChanged?.Invoke(Pressure);
         }
@@ -197,9 +201,9 @@ namespace Steambound.Systems
         {
             HopperCoal = hopperCoalAmount;
             Temperature = initialTemperature;
+            WaterTank = initialWaterTank;
             WaterLevel = initialWaterLevel;
             Pressure = 0f;
-            IsWaterValveOpen = false;
             _wasOverpressure = false;
             _currentConsumptionRate = 0f;
             NotifyAll();
