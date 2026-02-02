@@ -6,13 +6,27 @@ namespace Steambound.Stations
 {
     public class PressureReliefStation : Station
     {
-        [Header("Relief Settings")]
-        [SerializeField] private float pressureVentAmount = 20f;
+        public override void OnInteractionStart()
+        {
+            base.OnInteractionStart();
+            BoilerSystem.Instance?.SetVenting(true);
+        }
+
+        public override void OnInteractionComplete()
+        {
+            base.OnInteractionComplete();
+            BoilerSystem.Instance?.SetVenting(false);
+        }
+
+        public override void OnInteractionCancel()
+        {
+            base.OnInteractionCancel();
+            BoilerSystem.Instance?.SetVenting(false);
+        }
 
         protected override void PerformAction()
         {
-            BoilerSystem.Instance?.VentPressure(pressureVentAmount);
-            Debug.Log($"[PressureReliefStation] Vented {pressureVentAmount}% pressure!");
+            // Venting happens continuously while holding, not on complete
         }
     }
 }

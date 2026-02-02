@@ -8,20 +8,20 @@ namespace Steambound.UI
     public class FurnaceUI : MonoBehaviour
     {
         [Header("References")]
-        [SerializeField] private Slider temperatureBar;
-        [SerializeField] private TextMeshProUGUI temperatureText;
+        [SerializeField] private Slider fuelBar;
+        [SerializeField] private TextMeshProUGUI fuelText;
         [SerializeField] private Image fillImage;
 
         [Header("Colors")]
-        [SerializeField] private Color coldColor = Color.blue;
-        [SerializeField] private Color hotColor = Color.red;
+        [SerializeField] private Color emptyColor = Color.gray;
+        [SerializeField] private Color burningColor = Color.orange;
 
         private void Start()
         {
             if (BoilerSystem.Instance != null)
             {
-                BoilerSystem.Instance.OnTemperatureChanged += UpdateDisplay;
-                UpdateDisplay(BoilerSystem.Instance.Temperature);
+                BoilerSystem.Instance.OnFuelChanged += UpdateDisplay;
+                UpdateDisplay(BoilerSystem.Instance.Fuel);
             }
         }
 
@@ -29,20 +29,20 @@ namespace Steambound.UI
         {
             if (BoilerSystem.Instance != null)
             {
-                BoilerSystem.Instance.OnTemperatureChanged -= UpdateDisplay;
+                BoilerSystem.Instance.OnFuelChanged -= UpdateDisplay;
             }
         }
 
-        private void UpdateDisplay(float temperature)
+        private void UpdateDisplay(float fuel)
         {
-            if (temperatureBar != null)
-                temperatureBar.value = temperature / 100f;
+            if (fuelBar != null)
+                fuelBar.value = fuel / 100f;
 
-            if (temperatureText != null)
-                temperatureText.text = $"{temperature:F0}%";
+            if (fuelText != null)
+                fuelText.text = $"Fuel: {fuel:F0}%";
 
             if (fillImage != null)
-                fillImage.color = Color.Lerp(coldColor, hotColor, temperature / 100f);
+                fillImage.color = fuel > 0 ? burningColor : emptyColor;
         }
     }
 }

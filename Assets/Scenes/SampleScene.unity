@@ -1318,8 +1318,9 @@ MonoBehaviour:
   initialTemperature: 75
   temperatureDecayRate: 2
   minTemperatureForPressure: 20
+  initialWaterTank: 100
   initialWaterLevel: 50
-  waterFillRate: 10
+  waterPerPump: 15
   waterConsumptionRate: 5
   pressureGenerationRate: 8
   overpressureThreshold: 100

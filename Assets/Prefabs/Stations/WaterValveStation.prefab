@@ -85,8 +85,8 @@ GameObject:
   m_Component:
   - component: {fileID: 4943789218280292968}
   - component: {fileID: 6804103230813278055}
-  - component: {fileID: 7266236259950606629}
-  - component: {fileID: 1671794864158847416}
+  - component: {fileID: 2165719886081053362}
+  - component: {fileID: 965635493192970266}
   m_Layer: 0
   m_Name: WaterValveStation
   m_TagString: Untagged
@@ -132,7 +132,7 @@ BoxCollider:
   serializedVersion: 3
   m_Size: {x: 0.1, y: 0.25, z: 0.2}
   m_Center: {x: 0, y: 0, z: 0}
---- !u!114 &7266236259950606629
+--- !u!114 &2165719886081053362
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -141,12 +141,12 @@ MonoBehaviour:
   m_GameObject: {fileID: 937715303540377949}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 7ba53a1d526ad094c957538f81e1b729, type: 3}
+  m_Script: {fileID: 11500000, guid: a7297eca56c3f234bb844f972f4fe5fb, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  displayName: Water Valve
+  displayName: Water Pump
   interactionDuration: 1
---- !u!114 &1671794864158847416
+--- !u!114 &965635493192970266
 MonoBehaviour:
   m_ObjectHideFlags: 0
   m_CorrespondingSourceObject: {fileID: 0}
@@ -155,14 +155,13 @@ MonoBehaviour:
   m_GameObject: {fileID: 937715303540377949}
   m_Enabled: 1
   m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 4021b0ef903d62241a1a7a92b5d5c026, type: 3}
+  m_Script: {fileID: 11500000, guid: fb2e8838d5448ce40b2d632da78e598f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  waterLevelBar: {fileID: 1769119681657268147}
-  stateText: {fileID: 7366860655914501965}
-  valveStation: {fileID: 7266236259950606629}
-  openColor: {r: 0, g: 1, b: 0, a: 1}
-  closedColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  tankBar: {fileID: 1769119681657268147}
+  boilerBar: {fileID: 0}
+  tankText: {fileID: 7366860655914501965}
+  boilerText: {fileID: 0}
 --- !u!1 &1564958729041434914
 GameObject:
   m_ObjectHideFlags: 0

@@ -9,42 +9,37 @@ namespace Steambound.Systems
 
         [Header("Coal")]
         [SerializeField] private int hopperCoalAmount = 10;
-        [SerializeField] private float temperaturePerCoal = 25f;
-
-        [Header("Temperature")]
-        [SerializeField] private float initialTemperature = 0f;
-        [SerializeField] private float temperatureDecayRate = 2f;
-        [SerializeField] private float minTemperatureForPressure = 20f;
+        [SerializeField] private float fuelPerCoal = 30f;
+        [SerializeField] private float fuelBurnRate = 5f;
 
         [Header("Water")]
         [SerializeField] private float initialWaterTank = 100f;
         [SerializeField] private float initialWaterLevel = 50f;
         [SerializeField] private float waterPerPump = 15f;
-        [SerializeField] private float waterConsumptionRate = 5f;
+        [SerializeField] private float waterConsumptionRate = 3f;
 
         [Header("Pressure")]
-        [SerializeField] private float pressureGenerationRate = 8f;
-        [SerializeField] private float overpressureThreshold = 100f;
-        [SerializeField] private float minWaterForGeneration = 5f;
+        [SerializeField] private float pressureGenerationRate = 10f;
+        [SerializeField] private float overpressureSlowdown = 0.3f;
+        [SerializeField] private float pressureReliefRate = 15f;
 
-        // Current values (internal)
+        // Current values
         public int HopperCoal { get; private set; }
-        public float Temperature { get; private set; }
+        public float Fuel { get; private set; }
         public float WaterTank { get; private set; }
         public float WaterLevel { get; private set; }
         public float Pressure { get; private set; }
-        
+        public bool IsVenting { get; private set; }
+
         // Player-facing states
-        public bool IsOverpressure => Pressure > overpressureThreshold;
-        public bool IsLowPressure => Pressure < 20f;
-        public bool IsOptimalPressure => Pressure >= 40f && Pressure <= 70f;
-        public bool IsHeatWasted => Temperature >= minTemperatureForPressure && WaterLevel < minWaterForGeneration;
-        public bool IsWaterCold => WaterLevel >= minWaterForGeneration && Temperature < minTemperatureForPressure;
+        public bool IsOverpressure => Pressure > 100f;
+        public bool IsBurning => Fuel > 0;
+        public bool HasWater => WaterLevel > 0;
         public bool CanPumpWater => WaterTank > 0 && WaterLevel < 100f;
 
         // Events
         public event Action<int> OnHopperCoalChanged;
-        public event Action<float> OnTemperatureChanged;
+        public event Action<float> OnFuelChanged;
         public event Action<float> OnWaterTankChanged;
         public event Action<float> OnWaterLevelChanged;
         public event Action<float> OnPressureChanged;
@@ -67,7 +62,7 @@ namespace Steambound.Systems
         private void Start()
         {
             HopperCoal = hopperCoalAmount;
-            Temperature = initialTemperature;
+            Fuel = 0f;
             WaterTank = initialWaterTank;
             WaterLevel = initialWaterLevel;
             Pressure = 0f;
@@ -77,52 +72,63 @@ namespace Steambound.Systems
 
         private void Update()
         {
-            // Only simulate when level is running
             if (Level.LevelManager.Instance == null || 
                 Level.LevelManager.Instance.CurrentState != Level.LevelState.Running)
                 return;
 
-            UpdateTemperature();
-            UpdatePressure();
+            BurnFuel();
+            GeneratePressure();
+            VentIfActive();
+            ConsumePressure();
             CheckOverpressure();
         }
 
-        private void UpdateTemperature()
+        private void BurnFuel()
         {
-            if (Temperature > 0)
-            {
-                Temperature = Mathf.Max(0, Temperature - temperatureDecayRate * Time.deltaTime);
-                OnTemperatureChanged?.Invoke(Temperature);
-            }
+            if (Fuel <= 0)
+                return;
+
+            Fuel = Mathf.Max(0, Fuel - fuelBurnRate * Time.deltaTime);
+            OnFuelChanged?.Invoke(Fuel);
         }
 
-        private void UpdatePressure()
+        private void GeneratePressure()
         {
-            float netChange = 0f;
+            if (!IsBurning || !HasWater)
+                return;
 
-            // Generate pressure only if we have BOTH enough temperature AND enough water
-            bool hasHeat = Temperature >= minTemperatureForPressure;
-            bool hasWater = WaterLevel >= minWaterForGeneration;
-
-            if (hasHeat && hasWater)
+            // Generate pressure at constant rate, slower if overpressure
+            float rate = pressureGenerationRate;
+            if (IsOverpressure)
             {
-                // Pressure generation scales with temperature
-                float generationMultiplier = Temperature / 100f;
-                float pressureGenerated = pressureGenerationRate * generationMultiplier * Time.deltaTime;
-                float waterConsumed = waterConsumptionRate * generationMultiplier * Time.deltaTime;
-
-                WaterLevel = Mathf.Max(0, WaterLevel - waterConsumed);
-                netChange += pressureGenerated;
-
-                OnWaterLevelChanged?.Invoke(WaterLevel);
+                rate *= overpressureSlowdown;
             }
-            // If heat but no water: heat is wasted (temp still decays in UpdateTemperature)
-            // If water but no heat: water sits idle, minimal pressure generated
 
-            // Consume pressure (from throttle, hills, etc.)
-            netChange -= _currentConsumptionRate * Time.deltaTime;
+            float pressureGain = rate * Time.deltaTime;
+            float waterUsed = waterConsumptionRate * Time.deltaTime;
 
-            Pressure = Mathf.Max(0, Pressure + netChange);
+            WaterLevel = Mathf.Max(0, WaterLevel - waterUsed);
+            Pressure += pressureGain;
+
+            OnWaterLevelChanged?.Invoke(WaterLevel);
+            OnPressureChanged?.Invoke(Pressure);
+        }
+
+        private void VentIfActive()
+        {
+            if (!IsVenting || Pressure <= 0)
+                return;
+
+            Pressure = Mathf.Max(0, Pressure - pressureReliefRate * Time.deltaTime);
+            OnPressureChanged?.Invoke(Pressure);
+        }
+
+        private void ConsumePressure()
+        {
+            if (_currentConsumptionRate <= 0)
+                return;
+
+            Pressure = Mathf.Max(0, Pressure - _currentConsumptionRate * Time.deltaTime);
             OnPressureChanged?.Invoke(Pressure);
         }
 
@@ -132,7 +138,6 @@ namespace Steambound.Systems
             {
                 _wasOverpressure = true;
                 OnOverpressureStart?.Invoke();
-                Debug.LogWarning("[BoilerSystem] OVERPRESSURE WARNING!");
             }
             else if (!IsOverpressure && _wasOverpressure)
             {
@@ -152,12 +157,12 @@ namespace Steambound.Systems
             return true;
         }
 
-        // Called by FurnaceStation when coal is added
+        // Called by FurnaceStation
         public void AddCoalToFurnace()
         {
-            Temperature = Mathf.Min(100f, Temperature + temperaturePerCoal);
-            OnTemperatureChanged?.Invoke(Temperature);
-            Debug.Log($"[BoilerSystem] Coal added! Temperature +{temperaturePerCoal}% → {Temperature}%");
+            Fuel = Mathf.Min(100f, Fuel + fuelPerCoal);
+            OnFuelChanged?.Invoke(Fuel);
+            Debug.Log($"[BoilerSystem] Coal added! Fuel: {Fuel:F0}%");
         }
 
         // Called by WaterPumpStation
@@ -166,23 +171,21 @@ namespace Steambound.Systems
             if (!CanPumpWater)
                 return;
 
-            float amountToAdd = Mathf.Min(waterPerPump, WaterTank, 100f - WaterLevel);
-            WaterTank -= amountToAdd;
-            WaterLevel += amountToAdd;
+            float amount = Mathf.Min(waterPerPump, WaterTank, 100f - WaterLevel);
+            WaterTank -= amount;
+            WaterLevel += amount;
 
             OnWaterTankChanged?.Invoke(WaterTank);
             OnWaterLevelChanged?.Invoke(WaterLevel);
-            Debug.Log($"[BoilerSystem] Pumped {amountToAdd:F0}% water. Tank: {WaterTank:F0}%, Boiler: {WaterLevel:F0}%");
         }
 
-        // Called by PressureReliefStation
-        public void VentPressure(float amount)
+        // Called by PressureReliefStation (hold action)
+        public void SetVenting(bool venting)
         {
-            Pressure = Mathf.Max(0, Pressure - amount);
-            OnPressureChanged?.Invoke(Pressure);
+            IsVenting = venting;
         }
 
-        // Called by Throttle/Train to set consumption rate
+        // Called by Throttle/Train
         public void SetConsumptionRate(float rate)
         {
             _currentConsumptionRate = rate;
@@ -191,7 +194,7 @@ namespace Steambound.Systems
         private void NotifyAll()
         {
             OnHopperCoalChanged?.Invoke(HopperCoal);
-            OnTemperatureChanged?.Invoke(Temperature);
+            OnFuelChanged?.Invoke(Fuel);
             OnWaterTankChanged?.Invoke(WaterTank);
             OnWaterLevelChanged?.Invoke(WaterLevel);
             OnPressureChanged?.Invoke(Pressure);
@@ -200,10 +203,11 @@ namespace Steambound.Systems
         public void ResetBoiler()
         {
             HopperCoal = hopperCoalAmount;
-            Temperature = initialTemperature;
+            Fuel = 0f;
             WaterTank = initialWaterTank;
             WaterLevel = initialWaterLevel;
             Pressure = 0f;
+            IsVenting = false;
             _wasOverpressure = false;
             _currentConsumptionRate = 0f;
             NotifyAll();
