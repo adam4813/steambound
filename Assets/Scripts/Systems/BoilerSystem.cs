@@ -9,12 +9,15 @@ namespace Steambound.Systems
 
         [Header("Coal")]
         [SerializeField] private int hopperCoalAmount = 10;
+        [SerializeField] private float temperaturePerCoal = 25f;
 
         [Header("Temperature")]
+        [SerializeField] private float initialTemperature = 0f;
         [SerializeField] private float temperatureDecayRate = 2f;
         [SerializeField] private float minTemperatureForPressure = 20f;
 
         [Header("Water")]
+        [SerializeField] private float initialWaterLevel = 50f;
         [SerializeField] private float waterFillRate = 10f;
         [SerializeField] private float waterConsumptionRate = 5f;
 
@@ -61,8 +64,8 @@ namespace Steambound.Systems
         private void Start()
         {
             HopperCoal = hopperCoalAmount;
-            Temperature = 0f;
-            WaterLevel = 50f;
+            Temperature = initialTemperature;
+            WaterLevel = initialWaterLevel;
             Pressure = 0f;
 
             NotifyAll();
@@ -150,11 +153,12 @@ namespace Steambound.Systems
             return true;
         }
 
-        // Called by FurnaceStation
-        public void AddTemperature(float amount)
+        // Called by FurnaceStation when coal is added
+        public void AddCoalToFurnace()
         {
-            Temperature = Mathf.Min(100f, Temperature + amount);
+            Temperature = Mathf.Min(100f, Temperature + temperaturePerCoal);
             OnTemperatureChanged?.Invoke(Temperature);
+            Debug.Log($"[BoilerSystem] Coal added! Temperature +{temperaturePerCoal}% → {Temperature}%");
         }
 
         // Called by WaterValveStation
@@ -187,8 +191,8 @@ namespace Steambound.Systems
         public void ResetBoiler()
         {
             HopperCoal = hopperCoalAmount;
-            Temperature = 0f;
-            WaterLevel = 50f;
+            Temperature = initialTemperature;
+            WaterLevel = initialWaterLevel;
             Pressure = 0f;
             IsWaterValveOpen = false;
             _wasOverpressure = false;
