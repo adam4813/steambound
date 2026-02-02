@@ -73,6 +73,11 @@ namespace Steambound.Systems
 
         private void Update()
         {
+            // Only simulate when level is running
+            if (Level.LevelManager.Instance == null || 
+                Level.LevelManager.Instance.CurrentState != Level.LevelState.Running)
+                return;
+
             UpdateTemperature();
             UpdateWater();
             UpdatePressure();
