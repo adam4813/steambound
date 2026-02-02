@@ -14,7 +14,7 @@ namespace Steambound.UI
 
         [Header("Colors")]
         [SerializeField] private Color emptyColor = Color.gray;
-        [SerializeField] private Color burningColor = Color.orange;
+        [SerializeField] private Color burningColor = Color.red;
 
         private void Start()
         {

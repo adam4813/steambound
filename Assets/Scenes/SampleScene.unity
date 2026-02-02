@@ -1314,17 +1314,16 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   hopperCoalAmount: 50
-  temperaturePerCoal: 25
-  initialTemperature: 75
-  temperatureDecayRate: 2
-  minTemperatureForPressure: 20
+  fuelPerCoal: 30
+  fuelBurnRate: 2
+  initialFuel: 50
   initialWaterTank: 100
   initialWaterLevel: 50
-  waterPerPump: 15
-  waterConsumptionRate: 5
+  waterPerPump: 30
+  waterConsumptionRate: 2
   pressureGenerationRate: 8
-  overpressureThreshold: 100
-  minWaterForGeneration: 5
+  overpressureSlowdown: 0.3
+  pressureReliefRate: 5
 --- !u!4 &919394483
 Transform:
   m_ObjectHideFlags: 0
@@ -3262,6 +3261,30 @@ PrefabInstance:
     serializedVersion: 3
     m_TransformParent: {fileID: 1960745492}
     m_Modifications:
+    - target: {fileID: 100471673509549911, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100471673509549911, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 100471673509549911, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 13.4
+      objectReference: {fileID: 0}
+    - target: {fileID: 100471673509549911, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 100471673509549911, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 32
+      objectReference: {fileID: 0}
+    - target: {fileID: 100471673509549911, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_AnchoredPosition.y
+      value: -42.3525
+      objectReference: {fileID: 0}
     - target: {fileID: 548514525186721151, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
       propertyPath: m_AnchorMax.y
       value: 0
@@ -3269,6 +3292,10 @@ PrefabInstance:
     - target: {fileID: 937715303540377949, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
       propertyPath: m_Name
       value: WaterValveStation
+      objectReference: {fileID: 0}
+    - target: {fileID: 3288929716920028738, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 3371598775722765763, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
       propertyPath: m_AnchorMax.y
@@ -3292,7 +3319,7 @@ PrefabInstance:
       objectReference: {fileID: 0}
     - target: {fileID: 3371598775722765763, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
       propertyPath: m_AnchoredPosition.y
-      value: -13.3525
+      value: -14.3525
       objectReference: {fileID: 0}
     - target: {fileID: 4943789218280292968, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
       propertyPath: m_LocalPosition.x
@@ -3334,8 +3361,36 @@ PrefabInstance:
       propertyPath: m_LocalEulerAnglesHint.z
       value: 0
       objectReference: {fileID: 0}
+    - target: {fileID: 5321870546733999533, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
     - target: {fileID: 6066760401517262218, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
       propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780783700738601802, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_AnchorMax.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780783700738601802, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_AnchorMin.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780783700738601802, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780783700738601802, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780783700738601802, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_AnchoredPosition.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7780783700738601802, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}
+      propertyPath: m_AnchoredPosition.y
       value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 8757348670968388877, guid: 4723c1eb68ea4e14e9191b1f9a6a46b4, type: 3}

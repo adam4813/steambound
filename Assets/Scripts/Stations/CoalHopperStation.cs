@@ -9,6 +9,9 @@ namespace Steambound.Stations
     {
         public override bool CanInteract()
         {
+            if (!base.CanInteract())
+                return false;
+                
             // Can only grab coal if hopper has some and player isn't already carrying
             var inventory = FindFirstObjectByType<PlayerInventory>();
             bool playerCanCarry = inventory != null && !inventory.HasCoal;

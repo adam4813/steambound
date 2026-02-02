@@ -8,6 +8,9 @@ namespace Steambound.Stations
     {
         public override bool CanInteract()
         {
+            if (!base.CanInteract())
+                return false;
+                
             var inventory = FindFirstObjectByType<Player.PlayerInventory>();
             return inventory != null && inventory.HasCoal;
         }

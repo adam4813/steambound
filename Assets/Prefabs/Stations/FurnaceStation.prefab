@@ -759,7 +759,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   displayName: Furnace
   interactionDuration: 1
-  temperaturePerCoal: 25
 --- !u!114 &1866299285678834025
 MonoBehaviour:
   m_ObjectHideFlags: 0
@@ -772,11 +771,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: fcefe527685b6fc4e8fe1785f739bff1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  temperatureBar: {fileID: 3824963430323729385}
-  temperatureText: {fileID: 6924213936185836596}
+  fuelBar: {fileID: 3824963430323729385}
+  fuelText: {fileID: 6924213936185836596}
   fillImage: {fileID: 2328638754110951740}
-  coldColor: {r: 0, g: 0, b: 1, a: 1}
-  hotColor: {r: 1, g: 0, b: 0, a: 1}
+  emptyColor: {r: 0.5, g: 0.5, b: 0.5, a: 1}
+  burningColor: {r: 1, g: 0, b: 0, a: 1}
 --- !u!1 &8310325167659354744
 GameObject:
   m_ObjectHideFlags: 0

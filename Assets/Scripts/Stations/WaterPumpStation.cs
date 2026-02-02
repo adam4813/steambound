@@ -8,6 +8,9 @@ namespace Steambound.Stations
     {
         public override bool CanInteract()
         {
+            if (!base.CanInteract())
+                return false;
+                
             return BoilerSystem.Instance != null && BoilerSystem.Instance.CanPumpWater;
         }
 

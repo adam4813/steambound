@@ -1,4 +1,5 @@
 using UnityEngine;
+using Steambound.Level;
 
 namespace Steambound.Interaction
 {
@@ -13,7 +14,12 @@ namespace Steambound.Interaction
 
         protected bool IsBeingUsed { get; private set; }
 
-        public virtual bool CanInteract() => true;
+        public virtual bool CanInteract()
+        {
+            // By default, stations only work when level is running
+            return LevelManager.Instance != null && 
+                   LevelManager.Instance.CurrentState == LevelState.Running;
+        }
 
         public virtual void OnInteractionStart()
         {
