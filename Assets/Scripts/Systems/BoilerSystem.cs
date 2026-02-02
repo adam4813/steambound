@@ -11,6 +11,7 @@ namespace Steambound.Systems
         [SerializeField] private int hopperCoalAmount = 10;
         [SerializeField] private float fuelPerCoal = 30f;
         [SerializeField] private float fuelBurnRate = 5f;
+        [SerializeField] private float initialFuel = 0f;
 
         [Header("Water")]
         [SerializeField] private float initialWaterTank = 100f;
@@ -62,7 +63,7 @@ namespace Steambound.Systems
         private void Start()
         {
             HopperCoal = hopperCoalAmount;
-            Fuel = 0f;
+            Fuel = initialFuel;
             WaterTank = initialWaterTank;
             WaterLevel = initialWaterLevel;
             Pressure = 0f;
