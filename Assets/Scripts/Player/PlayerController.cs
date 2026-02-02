@@ -11,6 +11,9 @@ namespace Steambound.Player
         [SerializeField] private float rotationSpeed = 720f;
         [SerializeField] private float gravity = -20f;
 
+        [Header("Input")]
+        [SerializeField] private InputActionReference moveAction;
+
         private CharacterController _controller;
         private Vector2 _moveInput;
         private Vector3 _velocity;
@@ -24,6 +27,18 @@ namespace Steambound.Player
             _controller = GetComponent<CharacterController>();
         }
 
+        private void OnEnable()
+        {
+            if (moveAction != null)
+                moveAction.action.Enable();
+        }
+
+        private void OnDisable()
+        {
+            if (moveAction != null)
+                moveAction.action.Disable();
+        }
+
         private void Start()
         {
             CacheIsometricDirections();
@@ -31,13 +46,11 @@ namespace Steambound.Player
 
         private void Update()
         {
+            if (moveAction != null)
+                _moveInput = moveAction.action.ReadValue<Vector2>();
+            
             HandleMovement();
             ApplyGravity();
-        }
-
-        public void OnMove(InputValue value)
-        {
-            _moveInput = value.Get<Vector2>();
         }
 
         private void HandleMovement()

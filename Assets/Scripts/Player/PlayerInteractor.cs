@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.InputSystem;
 using Steambound.Interaction;
@@ -11,6 +10,9 @@ namespace Steambound.Player
         [Header("Detection")]
         [SerializeField] private float interactionRadius = 1.5f;
         [SerializeField] private LayerMask interactableLayer = -1;
+
+        [Header("Input")]
+        [SerializeField] private InputActionReference interactAction;
 
         public event Action<IInteractable> OnInteractableChanged;
         public event Action<float> OnInteractionProgress;
@@ -24,19 +26,34 @@ namespace Steambound.Player
 
         private readonly Collider[] _nearbyColliders = new Collider[10];
         private bool _interactPressed;
+        private bool _interactWasPressed;
         private float _interactionTimer;
+
+        private void OnEnable()
+        {
+            if (interactAction != null)
+                interactAction.action.Enable();
+        }
+
+        private void OnDisable()
+        {
+            if (interactAction != null)
+                interactAction.action.Disable();
+        }
 
         private void Update()
         {
+            ReadInteractInput();
             DetectNearbyInteractables();
             HandleInteraction();
         }
 
-        public void OnInteract(InputValue value)
+        private void ReadInteractInput()
         {
-            _interactPressed = value.isPressed;
+            _interactWasPressed = _interactPressed;
+            _interactPressed = interactAction != null && interactAction.action.IsPressed();
 
-            if (!_interactPressed && IsInteracting)
+            if (_interactWasPressed && !_interactPressed && IsInteracting)
             {
                 CancelInteraction();
             }
@@ -141,6 +158,11 @@ namespace Steambound.Player
             IsInteracting = false;
             CurrentProgress = 0f;
             _interactionTimer = 0f;
+            
+            // Clear current interactable to force re-detection next frame
+            CurrentInteractable = null;
+            OnInteractableChanged?.Invoke(null);
+            
             OnInteractionCompleted?.Invoke();
         }
 
