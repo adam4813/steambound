@@ -78,8 +78,10 @@ namespace Steambound.Systems
                 
                 SetSpeed(newSpeed);
 
-                // Consume pressure while throttle is active
-                BoilerSystem.Instance.SetConsumptionRate(pressureConsumptionRate);
+                // Consume pressure scaled by current speed (faster = more consumption)
+                float speedRatio = maxSpeed > 0 ? CurrentSpeed / maxSpeed : 0f;
+                float scaledConsumption = pressureConsumptionRate * Mathf.Max(0.2f, speedRatio);
+                BoilerSystem.Instance.SetConsumptionRate(scaledConsumption);
             }
             else
             {
