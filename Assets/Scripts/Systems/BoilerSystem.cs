@@ -14,7 +14,6 @@ namespace Steambound.Systems
         [SerializeField] private float initialFuel = 0f;
 
         [Header("Water")]
-        [SerializeField] private float initialWaterTank = 100f;
         [SerializeField] private float initialWaterLevel = 50f;
         [SerializeField] private float waterPerPump = 15f;
         [SerializeField] private float waterConsumptionRate = 3f;
@@ -27,7 +26,6 @@ namespace Steambound.Systems
         // Current values
         public int HopperCoal { get; private set; }
         public float Fuel { get; private set; }
-        public float WaterTank { get; private set; }
         public float WaterLevel { get; private set; }
         public float Pressure { get; private set; }
         public bool IsVenting { get; private set; }
@@ -36,12 +34,11 @@ namespace Steambound.Systems
         public bool IsOverpressure => Pressure > 100f;
         public bool IsBurning => Fuel > 0;
         public bool HasWater => WaterLevel > 0;
-        public bool CanPumpWater => WaterTank > 0 && WaterLevel < 100f;
+        public bool CanPumpWater => WaterLevel < 100f;
 
         // Events
         public event Action<int> OnHopperCoalChanged;
         public event Action<float> OnFuelChanged;
-        public event Action<float> OnWaterTankChanged;
         public event Action<float> OnWaterLevelChanged;
         public event Action<float> OnPressureChanged;
         public event Action OnOverpressureStart;
@@ -64,7 +61,6 @@ namespace Steambound.Systems
         {
             HopperCoal = hopperCoalAmount;
             Fuel = initialFuel;
-            WaterTank = initialWaterTank;
             WaterLevel = initialWaterLevel;
             Pressure = 0f;
 
@@ -172,11 +168,7 @@ namespace Steambound.Systems
             if (!CanPumpWater)
                 return;
 
-            float amount = Mathf.Min(waterPerPump, WaterTank, 100f - WaterLevel);
-            WaterTank -= amount;
-            WaterLevel += amount;
-
-            OnWaterTankChanged?.Invoke(WaterTank);
+            WaterLevel = Mathf.Min(100f, WaterLevel + waterPerPump);
             OnWaterLevelChanged?.Invoke(WaterLevel);
         }
 
@@ -196,7 +188,6 @@ namespace Steambound.Systems
         {
             OnHopperCoalChanged?.Invoke(HopperCoal);
             OnFuelChanged?.Invoke(Fuel);
-            OnWaterTankChanged?.Invoke(WaterTank);
             OnWaterLevelChanged?.Invoke(WaterLevel);
             OnPressureChanged?.Invoke(Pressure);
         }
@@ -205,7 +196,6 @@ namespace Steambound.Systems
         {
             HopperCoal = hopperCoalAmount;
             Fuel = 0f;
-            WaterTank = initialWaterTank;
             WaterLevel = initialWaterLevel;
             Pressure = 0f;
             IsVenting = false;

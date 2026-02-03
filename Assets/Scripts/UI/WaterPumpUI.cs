@@ -8,19 +8,15 @@ namespace Steambound.UI
     public class WaterPumpUI : MonoBehaviour
     {
         [Header("References")]
-        [SerializeField] private Slider tankBar;
-        [SerializeField] private Slider boilerBar;
-        [SerializeField] private TextMeshProUGUI tankText;
-        [SerializeField] private TextMeshProUGUI boilerText;
+        [SerializeField] private Slider waterBar;
+        [SerializeField] private TextMeshProUGUI waterText;
 
         private void Start()
         {
             if (BoilerSystem.Instance != null)
             {
-                BoilerSystem.Instance.OnWaterTankChanged += UpdateTankDisplay;
-                BoilerSystem.Instance.OnWaterLevelChanged += UpdateBoilerDisplay;
-                UpdateTankDisplay(BoilerSystem.Instance.WaterTank);
-                UpdateBoilerDisplay(BoilerSystem.Instance.WaterLevel);
+                BoilerSystem.Instance.OnWaterLevelChanged += UpdateDisplay;
+                UpdateDisplay(BoilerSystem.Instance.WaterLevel);
             }
         }
 
@@ -28,25 +24,16 @@ namespace Steambound.UI
         {
             if (BoilerSystem.Instance != null)
             {
-                BoilerSystem.Instance.OnWaterTankChanged -= UpdateTankDisplay;
-                BoilerSystem.Instance.OnWaterLevelChanged -= UpdateBoilerDisplay;
+                BoilerSystem.Instance.OnWaterLevelChanged -= UpdateDisplay;
             }
         }
 
-        private void UpdateTankDisplay(float tankLevel)
+        private void UpdateDisplay(float waterLevel)
         {
-            if (tankBar != null)
-                tankBar.value = tankLevel / 100f;
-            if (tankText != null)
-                tankText.text = $"Tank: {tankLevel:F0}%";
-        }
-
-        private void UpdateBoilerDisplay(float boilerLevel)
-        {
-            if (boilerBar != null)
-                boilerBar.value = boilerLevel / 100f;
-            if (boilerText != null)
-                boilerText.text = $"Boiler: {boilerLevel:F0}%";
+            if (waterBar != null)
+                waterBar.value = waterLevel / 100f;
+            if (waterText != null)
+                waterText.text = $"Water: {waterLevel:F0}%";
         }
     }
 }
