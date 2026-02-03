@@ -17,11 +17,31 @@ namespace Steambound.Stations
     {
         [Header("Throttle Settings")]
         [SerializeField] private float cruiseConsumptionRate = 3f;
-        [SerializeField] private float fullConsumptionRate = 8f;
+        [SerializeField] private float fullSpeedMultiplier = 1.25f;
 
         public ThrottleSetting CurrentSetting { get; private set; } = ThrottleSetting.Off;
 
         public event Action<ThrottleSetting> OnThrottleChanged;
+
+        private void OnEnable()
+        {
+            if (LevelManager.Instance != null)
+                LevelManager.Instance.OnLevelStarted += OnLevelStarted;
+        }
+
+        private void OnDisable()
+        {
+            if (LevelManager.Instance != null)
+                LevelManager.Instance.OnLevelStarted -= OnLevelStarted;
+        }
+
+        private void OnLevelStarted()
+        {
+            CurrentSetting = ThrottleSetting.Cruise;
+            ApplyThrottleSetting();
+            OnThrottleChanged?.Invoke(CurrentSetting);
+            Debug.Log("[ThrottleStation] Level started - throttle set to Cruise");
+        }
 
         public override bool CanInteract()
         {
@@ -63,7 +83,7 @@ namespace Steambound.Stations
             {
                 ThrottleSetting.Off => 0f,
                 ThrottleSetting.Cruise => cruiseConsumptionRate,
-                ThrottleSetting.Full => fullConsumptionRate,
+                ThrottleSetting.Full => cruiseConsumptionRate * fullSpeedMultiplier,
                 _ => 0f
             };
 

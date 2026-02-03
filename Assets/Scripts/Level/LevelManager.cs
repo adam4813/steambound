@@ -23,6 +23,7 @@ namespace Steambound.Level
 
         public event Action<LevelState> OnStateChanged;
         public event Action<int> OnCountdownTick;
+        public event Action OnLevelStarted;
         public event Action<float> OnTimerUpdated;
         public event Action<float> OnDistanceUpdated;
         public event Action<float> OnProgressUpdated;
@@ -81,6 +82,7 @@ namespace Steambound.Level
             ElapsedTime = 0f;
             DistanceTraveled = 0f;
             SetState(LevelState.Running);
+            OnLevelStarted?.Invoke();
             OnDistanceUpdated?.Invoke(DistanceTraveled);
             OnProgressUpdated?.Invoke(Progress);
         }
