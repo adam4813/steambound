@@ -1963,9 +1963,11 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: bb6cb591a3829b3469220e200ba0b59f, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  cruiseSpeed: 3
-  fullSpeed: 5
-  minPressureToMove: 3
+  cruiseSpeed: 1
+  fullSpeedMultiplier: 2.25
+  minPressureToMove: 1
+  cruiseConsumptionRate: 3
+  fullConsumptionMultiplier: 1.25
   throttleStation: {fileID: 1654407173}
 --- !u!4 &472708806
 Transform:
@@ -4340,15 +4342,15 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   hopperCoalAmount: 50
   fuelPerCoal: 30
-  fuelBurnRate: 2
-  initialFuel: 50
+  fuelBurnRate: 2.5
+  initialFuel: 100
   initialWaterTank: 100
-  initialWaterLevel: 50
+  initialWaterLevel: 100
   waterPerPump: 30
-  waterConsumptionRate: 2
+  waterConsumptionRate: 5
   pressureGenerationRate: 8
   overpressureSlowdown: 0.3
-  pressureReliefRate: 5
+  pressureReliefRate: 1.5
 --- !u!4 &919394483
 Transform:
   m_ObjectHideFlags: 0
@@ -5786,7 +5788,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   currentLeg: {fileID: 11400000, guid: 7f456482a81233a4f8e84e5566f08d05, type: 2}
   countdownDuration: 3
-  trackLength: 100
+  trackLength: 200
 --- !u!4 &1432451598
 Transform:
   m_ObjectHideFlags: 0
@@ -8165,6 +8167,14 @@ PrefabInstance:
     - target: {fileID: 3605874031972093954, guid: e0ccfc7704ee3ec4d8ff6f11a20c9d66, type: 3}
       propertyPath: m_Name
       value: CoalHopperStation
+      objectReference: {fileID: 0}
+    - target: {fileID: 8960490129391854843, guid: e0ccfc7704ee3ec4d8ff6f11a20c9d66, type: 3}
+      propertyPath: m_SizeDelta.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 8960490129391854843, guid: e0ccfc7704ee3ec4d8ff6f11a20c9d66, type: 3}
+      propertyPath: m_SizeDelta.y
+      value: 0
       objectReference: {fileID: 0}
     m_RemovedComponents: []
     m_RemovedGameObjects: []
