@@ -11,7 +11,8 @@ namespace Steambound.Systems
 
         [Header("Speed Settings")]
         [SerializeField] private float maxSpeed = 8f;
-        [SerializeField] private float acceleration = 4f;
+        [SerializeField] private float accelerationTime = 2f;
+        [SerializeField] private AnimationCurve accelerationCurve = AnimationCurve.EaseInOut(0f, 0f, 1f, 1f);
         [SerializeField] private float coastDeceleration = 2f;
         [SerializeField] private float minPressureToMove = 10f;
 
@@ -22,8 +23,11 @@ namespace Steambound.Systems
         [SerializeField] private ThrottleStation throttleStation;
 
         public float CurrentSpeed { get; private set; }
+        public float MaxSpeed => maxSpeed;
         public bool IsThrottleActive => throttleStation != null && throttleStation.IsActive;
         public event Action<float> OnSpeedChanged;
+
+        private float _accelerationProgress;
 
         private void Awake()
         {
@@ -42,6 +46,7 @@ namespace Steambound.Systems
                 if (CurrentSpeed != 0f)
                 {
                     SetSpeed(0f);
+                    _accelerationProgress = 0f;
                 }
                 return;
             }
@@ -62,9 +67,15 @@ namespace Steambound.Systems
 
             if (IsThrottleActive && pressure >= minPressureToMove)
             {
-                // Throttle held and have pressure: accelerate and consume
-                float targetSpeed = maxSpeed * Mathf.Clamp01(pressure / 50f);
-                float newSpeed = Mathf.MoveTowards(CurrentSpeed, targetSpeed, acceleration * Time.deltaTime);
+                // Throttle held and have pressure: accelerate using curve
+                float pressureMultiplier = Mathf.Clamp01(pressure / 50f);
+                float targetSpeed = maxSpeed * pressureMultiplier;
+
+                // Progress acceleration over time
+                _accelerationProgress = Mathf.Clamp01(_accelerationProgress + Time.deltaTime / accelerationTime);
+                float curveValue = accelerationCurve.Evaluate(_accelerationProgress);
+                float newSpeed = Mathf.Min(targetSpeed, maxSpeed * curveValue);
+                
                 SetSpeed(newSpeed);
 
                 // Consume pressure while throttle is active
@@ -84,11 +95,20 @@ namespace Steambound.Systems
             {
                 float newSpeed = Mathf.MoveTowards(CurrentSpeed, 0f, coastDeceleration * Time.deltaTime);
                 SetSpeed(newSpeed);
+                
+                // Update acceleration progress to match current speed ratio
+                _accelerationProgress = maxSpeed > 0 ? CurrentSpeed / maxSpeed : 0f;
+            }
+            else
+            {
+                _accelerationProgress = 0f;
             }
         }
 
         private void SetSpeed(float speed)
         {
+            speed = Mathf.Clamp(speed, 0f, maxSpeed);
+            
             if (Mathf.Approximately(CurrentSpeed, speed))
                 return;
 

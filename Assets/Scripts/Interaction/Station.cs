@@ -10,7 +10,7 @@ namespace Steambound.Interaction
         [SerializeField] private float interactionDuration = 1f;
 
         public string DisplayName => displayName;
-        public float InteractionDuration => interactionDuration;
+        public virtual float InteractionDuration => interactionDuration;
 
         protected bool IsBeingUsed { get; private set; }
 

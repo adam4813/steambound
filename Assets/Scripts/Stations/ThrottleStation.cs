@@ -11,6 +11,17 @@ namespace Steambound.Stations
 
         public event Action<bool> OnThrottleActiveChanged;
 
+        // Instant when starting level, continuous hold when running
+        public override float InteractionDuration
+        {
+            get
+            {
+                if (LevelManager.Instance?.CurrentState == LevelState.WaitingToStart)
+                    return 0f;
+                return float.MaxValue; // Hold indefinitely
+            }
+        }
+
         public override bool CanInteract()
         {
             if (LevelManager.Instance == null)
