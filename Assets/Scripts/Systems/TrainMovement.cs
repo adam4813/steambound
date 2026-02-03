@@ -10,18 +10,19 @@ namespace Steambound.Systems
         public static TrainMovement Instance { get; private set; }
 
         [Header("Speed Settings")]
-        [SerializeField] private float cruiseSpeed = 5f;
-        [SerializeField] private float fullSpeedMultiplier = 1.25f;
+        [SerializeField] private float maxSpeed = 8f;
+        [SerializeField] private float acceleration = 4f;
+        [SerializeField] private float coastDeceleration = 2f;
         [SerializeField] private float minPressureToMove = 10f;
 
         [Header("Consumption Settings")]
-        [SerializeField] private float cruiseConsumptionRate = 3f;
-        [SerializeField] private float fullConsumptionMultiplier = 1.25f;
+        [SerializeField] private float pressureConsumptionRate = 5f;
 
         [Header("References")]
         [SerializeField] private ThrottleStation throttleStation;
 
         public float CurrentSpeed { get; private set; }
+        public bool IsThrottleActive => throttleStation != null && throttleStation.IsActive;
         public event Action<float> OnSpeedChanged;
 
         private void Awake()
@@ -34,44 +35,13 @@ namespace Steambound.Systems
             Instance = this;
         }
 
-        private void OnEnable()
-        {
-            if (throttleStation != null)
-                throttleStation.OnThrottleChanged += OnThrottleChanged;
-        }
-
-        private void OnDisable()
-        {
-            if (throttleStation != null)
-                throttleStation.OnThrottleChanged -= OnThrottleChanged;
-        }
-
-        private void OnThrottleChanged(ThrottleSetting setting)
-        {
-            ApplyConsumptionRate(setting);
-        }
-
-        public void ApplyConsumptionRate(ThrottleSetting setting)
-        {
-            float consumptionRate = setting switch
-            {
-                ThrottleSetting.Off => 0f,
-                ThrottleSetting.Cruise => cruiseConsumptionRate,
-                ThrottleSetting.Full => cruiseConsumptionRate * fullConsumptionMultiplier,
-                _ => 0f
-            };
-
-            BoilerSystem.Instance?.SetConsumptionRate(consumptionRate);
-        }
-
         private void Update()
         {
             if (LevelManager.Instance == null || LevelManager.Instance.CurrentState != LevelState.Running)
             {
                 if (CurrentSpeed != 0f)
                 {
-                    CurrentSpeed = 0f;
-                    OnSpeedChanged?.Invoke(CurrentSpeed);
+                    SetSpeed(0f);
                 }
                 return;
             }
@@ -84,31 +54,37 @@ namespace Steambound.Systems
         {
             if (BoilerSystem.Instance == null || throttleStation == null)
             {
-                SetSpeed(0f);
+                ApplyCoasting();
                 return;
             }
 
             float pressure = BoilerSystem.Instance.Pressure;
 
-            // Need minimum pressure to move
-            if (pressure < minPressureToMove)
+            if (IsThrottleActive && pressure >= minPressureToMove)
             {
-                SetSpeed(0f);
-                return;
+                // Throttle held and have pressure: accelerate and consume
+                float targetSpeed = maxSpeed * Mathf.Clamp01(pressure / 50f);
+                float newSpeed = Mathf.MoveTowards(CurrentSpeed, targetSpeed, acceleration * Time.deltaTime);
+                SetSpeed(newSpeed);
+
+                // Consume pressure while throttle is active
+                BoilerSystem.Instance.SetConsumptionRate(pressureConsumptionRate);
             }
-
-            // Speed based on throttle setting
-            float targetSpeed = throttleStation.CurrentSetting switch
+            else
             {
-                ThrottleSetting.Off => 0f,
-                ThrottleSetting.Cruise => cruiseSpeed,
-                ThrottleSetting.Full => cruiseSpeed * fullSpeedMultiplier,
-                _ => 0f
-            };
+                // Throttle released or no pressure: coast
+                BoilerSystem.Instance.SetConsumptionRate(0f);
+                ApplyCoasting();
+            }
+        }
 
-            // Scale speed by pressure (full speed at 50%+ pressure, reduced below)
-            float pressureMultiplier = Mathf.Clamp01(pressure / 50f);
-            SetSpeed(targetSpeed * pressureMultiplier);
+        private void ApplyCoasting()
+        {
+            if (CurrentSpeed > 0f)
+            {
+                float newSpeed = Mathf.MoveTowards(CurrentSpeed, 0f, coastDeceleration * Time.deltaTime);
+                SetSpeed(newSpeed);
+            }
         }
 
         private void SetSpeed(float speed)

@@ -10,20 +10,21 @@ namespace Steambound.UI
     {
         [Header("References")]
         [SerializeField] private ThrottleStation throttleStation;
-        [SerializeField] private TextMeshProUGUI settingText;
+        [SerializeField] private TextMeshProUGUI statusText;
         [SerializeField] private TextMeshProUGUI speedText;
-        [SerializeField] private Image[] settingIndicators; // 3 elements: Off, Cruise, Full
+        [SerializeField] private Image statusIndicator;
 
         [Header("Colors")]
         [SerializeField] private Color activeColor = Color.green;
-        [SerializeField] private Color inactiveColor = Color.gray;
+        [SerializeField] private Color coastingColor = Color.yellow;
+        [SerializeField] private Color stoppedColor = Color.gray;
 
         private void Start()
         {
             if (throttleStation != null)
             {
-                throttleStation.OnThrottleChanged += UpdateSettingDisplay;
-                UpdateSettingDisplay(throttleStation.CurrentSetting);
+                throttleStation.OnThrottleActiveChanged += UpdateStatusDisplay;
+                UpdateStatusDisplay(throttleStation.IsActive);
             }
 
             if (TrainMovement.Instance != null)
@@ -37,7 +38,7 @@ namespace Steambound.UI
         {
             if (throttleStation != null)
             {
-                throttleStation.OnThrottleChanged -= UpdateSettingDisplay;
+                throttleStation.OnThrottleActiveChanged -= UpdateStatusDisplay;
             }
 
             if (TrainMovement.Instance != null)
@@ -46,29 +47,14 @@ namespace Steambound.UI
             }
         }
 
-        private void UpdateSettingDisplay(ThrottleSetting setting)
+        private void UpdateStatusDisplay(bool isActive)
         {
-            if (settingText != null)
+            if (statusText != null)
             {
-                settingText.text = setting switch
-                {
-                    ThrottleSetting.Off => "OFF",
-                    ThrottleSetting.Cruise => "CRUISE",
-                    ThrottleSetting.Full => "FULL",
-                    _ => "OFF"
-                };
+                statusText.text = isActive ? "POWER" : "COAST";
             }
 
-            if (settingIndicators != null && settingIndicators.Length == 3)
-            {
-                for (int i = 0; i < 3; i++)
-                {
-                    if (settingIndicators[i] != null)
-                    {
-                        settingIndicators[i].color = (i == (int)setting) ? activeColor : inactiveColor;
-                    }
-                }
-            }
+            UpdateIndicatorColor();
         }
 
         private void UpdateSpeedDisplay(float speed)
@@ -77,6 +63,24 @@ namespace Steambound.UI
             {
                 speedText.text = $"{speed:F1} m/s";
             }
+
+            UpdateIndicatorColor();
+        }
+
+        private void UpdateIndicatorColor()
+        {
+            if (statusIndicator == null)
+                return;
+
+            float speed = TrainMovement.Instance?.CurrentSpeed ?? 0f;
+            bool isActive = throttleStation?.IsActive ?? false;
+
+            if (speed <= 0.1f)
+                statusIndicator.color = stoppedColor;
+            else if (isActive)
+                statusIndicator.color = activeColor;
+            else
+                statusIndicator.color = coastingColor;
         }
     }
 }

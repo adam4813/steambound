@@ -2,42 +2,14 @@ using System;
 using UnityEngine;
 using Steambound.Interaction;
 using Steambound.Level;
-using Steambound.Systems;
 
 namespace Steambound.Stations
 {
-    public enum ThrottleSetting
-    {
-        Off,
-        Cruise,
-        Full
-    }
-
     public class ThrottleStation : Station
     {
-        public ThrottleSetting CurrentSetting { get; private set; } = ThrottleSetting.Off;
+        public bool IsActive { get; private set; }
 
-        public event Action<ThrottleSetting> OnThrottleChanged;
-
-        private void OnEnable()
-        {
-            if (LevelManager.Instance != null)
-                LevelManager.Instance.OnLevelStarted += OnLevelStarted;
-        }
-
-        private void OnDisable()
-        {
-            if (LevelManager.Instance != null)
-                LevelManager.Instance.OnLevelStarted -= OnLevelStarted;
-        }
-
-        private void OnLevelStarted()
-        {
-            CurrentSetting = ThrottleSetting.Cruise;
-            OnThrottleChanged?.Invoke(CurrentSetting);
-            TrainMovement.Instance?.ApplyConsumptionRate(CurrentSetting);
-            Debug.Log("[ThrottleStation] Level started - throttle set to Cruise");
-        }
+        public event Action<bool> OnThrottleActiveChanged;
 
         public override bool CanInteract()
         {
@@ -48,25 +20,48 @@ namespace Steambound.Stations
                    LevelManager.Instance.CurrentState == LevelState.Running;
         }
 
+        public override void OnInteractionStart()
+        {
+            base.OnInteractionStart();
+
+            // If waiting to start, this will be an instant action to begin countdown
+            if (LevelManager.Instance.CurrentState == LevelState.WaitingToStart)
+                return;
+
+            // During running, throttle becomes active while held
+            IsActive = true;
+            OnThrottleActiveChanged?.Invoke(IsActive);
+        }
+
+        public override void OnInteractionCancel()
+        {
+            base.OnInteractionCancel();
+            SetInactive();
+        }
+
+        public override void OnInteractionComplete()
+        {
+            base.OnInteractionComplete();
+            SetInactive();
+        }
+
+        private void SetInactive()
+        {
+            if (!IsActive)
+                return;
+
+            IsActive = false;
+            OnThrottleActiveChanged?.Invoke(IsActive);
+        }
+
         protected override void PerformAction()
         {
             if (LevelManager.Instance.CurrentState == LevelState.WaitingToStart)
             {
                 Debug.Log("[ThrottleStation] Starting level!");
                 LevelManager.Instance.StartCountdown();
-                return;
             }
-
-            CurrentSetting = CurrentSetting switch
-            {
-                ThrottleSetting.Off => ThrottleSetting.Cruise,
-                ThrottleSetting.Cruise => ThrottleSetting.Full,
-                ThrottleSetting.Full => ThrottleSetting.Off,
-                _ => ThrottleSetting.Off
-            };
-
-            OnThrottleChanged?.Invoke(CurrentSetting);
-            Debug.Log($"[ThrottleStation] Throttle set to: {CurrentSetting}");
+            // During running, action is continuous (handled by IsActive state)
         }
     }
 }
